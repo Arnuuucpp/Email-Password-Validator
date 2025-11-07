@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Email & Password Validator — Practice JS</title>
+  <style>
+    :root{
+      --bg: #0f172a;
+      --card: #0b1220;
+      --muted: #94a3b8;
+      --accent: #7c3aed;
+      --good: #10b981;
+      --bad: #ef4444;
+      --glass: rgba(255,255,255,0.04);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    *{box-sizing: border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#021124 0%, #07132a 100%);color:#e6eef8}
+    .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px}
+
+    .card{
+      width:100%;max-width:720px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:14px;padding:28px;box-shadow:0 10px 30px rgba(2,6,23,0.6);backdrop-filter:blur(6px);
+      display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start
+    }
+
+    .brand{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#4f46e5);display:flex;align-items:center;justify-content:center;font-weight:700}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:4px 0 0;color:var(--muted);font-size:13px}
+
+    form{display:flex;flex-direction:column;gap:14px}
+    label{font-size:13px;color:var(--muted);display:block}
+    .field{display:flex;flex-direction:column;gap:6px}
+    input[type="email"], input[type="password"]{
+      background:var(--glass);border:1px solid rgba(255,255,255,0.04);padding:12px 14px;border-radius:8px;color:inherit;font-size:15px;outline:none;
+      transition:box-shadow .15s, border-color .15s
+    }
+    input:focus{box-shadow:0 4px 18px rgba(124,58,237,0.12);border-color:rgba(124,58,237,0.6)}
+
+    .hint{font-size:13px;color:var(--muted)}
+
+    /* Submit button (styled as disabled by default) */
+    .actions{display:flex;gap:12px;align-items:center}
+    button#submitBtn{
+      padding:10px 14px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent),#5b21b6);color:white;font-weight:600;cursor:pointer;box-shadow:0 6px 16px rgba(79,70,229,0.18);
+    }
+    button#submitBtn[disabled]{opacity:0.5;cursor:not-allowed;box-shadow:none}
+
+    /* Password rules column */
+    .rules{
+      background:rgba(255,255,255,0.02);border-radius:10px;padding:18px;min-height:180px;border:1px solid rgba(255,255,255,0.02)
+    }
+    .rules h3{margin:0 0 8px;font-size:15px}
+    .reqs{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+    .reqs li{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:14px}
+    .dot{width:16px;height:16px;border-radius:50%;display:inline-grid;place-items:center;border:1px solid rgba(255,255,255,0.06)}
+    .ok{color:var(--good);border-color:rgba(16,185,129,0.15);box-shadow:0 6px 14px rgba(16,185,129,0.06)}
+    .bad{color:var(--bad);border-color:rgba(239,68,68,0.12)}
+
+    /* small helper areas */
+    .small{font-size:12px;color:var(--muted)}
+    .footer{grid-column:1/-1;text-align:center;color:var(--muted);font-size:12px;margin-top:6px}
+
+    /* Responsive */
+    @media (max-width:700px){
+      .card{grid-template-columns:1fr;padding:18px}
+      .brand{gap:10px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card" aria-live="polite"> 
+      <div class="brand">
+        <div class="logo">AS</div>
+        <div>
+          <h1>Email & Password Validator</h1>
+        </div>
+      </div>
+
+      <!-- left: the form -->
+      <section>
+        <form id="signupForm" novalidate>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="you@example.com" aria-describedby="emailHelp" autocomplete="email" required>
+            <div id="emailHelp" class="hint small"></div>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" placeholder="Create a strong password" autocomplete="new-password" required>
+            <div id="passwordHelp" class="hint small"></div>
+          </div>
+
+          <!-- <div class="field">
+            <label for="confirmPassword">Confirm password</label>
+            <input id="confirmPassword" name="confirmPassword" type="password" placeholder="Repeat your password" autocomplete="new-password" required>
+            <div class="hint small">Must match the password field.</div>
+          </div> -->
+
+          <div class="actions">
+            <!-- Keep submit disabled visually so you can practice enabling it via JS when validation passes -->
+            <button id="submitBtn" type="submit" >Sign up</button>
+            <div class="small">Or press Enter after filling fields</div>
+          </div>
+        </form>
+
+        <div class="footer"></div>
+      </section>
+
+      <!-- right: password rules and live-feedback targets -->
+      <aside class="rules" aria-hidden="false">
+        <h3>Password rules</h3>
+        <ul class="reqs">
+          <li id="rule-length"><span class="dot" data-state>
+            <!-- status marker; add class .ok or .bad via JS -->
+          </span> At least <strong>10 characters</strong></li>
+
+          <li id="rule-upper"><span class="dot" data-state></span> Contains an <strong>uppercase</strong> letter (A–Z)</li>
+
+          <li id="rule-lower"><span class="dot" data-state></span> Contains a <strong>lowercase</strong> letter (a–z)</li>
+
+          <li id="rule-number"><span class="dot" data-state></span> Contains a <strong>number</strong> (0–9)</li>
+
+          <li id="rule-special"><span class="dot" data-state></span> Contains a <strong>special character</strong> (e.g. !@#$%)</li>
+
+          <li id="rule-match"><span class="dot" data-state></span> Passwords <strong>match</strong></li>
+        </ul>
+
+        <!-- <p class="small" style="margin-top:12px">JS targets you can use:
+        <code>document.getElementById('email')</code>,
+        <code>document.getElementById('password')</code>,
+        <code>document.getElementById('confirmPassword')</code>,
+        <code>document.getElementById('submitBtn')</code>,
+        and each rule's element by id (e.g. <code>'rule-length'</code>).</p> -->
+
+ 
+        <div style="margin-top:12px">
+          <div class="small">Strength</div>
+          <div aria-hidden="true" style="height:10px;background:rgba(255,255,255,0.03);border-radius:8px;margin-top:6px;overflow:hidden">
+            <div id="strengthBar" style="height:100%;width:0%;border-radius:8px;transition:width .25s"></div>
+          </div>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+<script src="script.js"></script>
+</body>
+</html>
